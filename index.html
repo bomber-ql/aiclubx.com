@@ -304,30 +304,34 @@
             const container = document.getElementById('projectsContainer');
 
            projects.forEach(project => {
-    if (project.description !== "Coming Soon") {
-        const card = document.createElement('div');
-        card.className = 'project-card';
-        
-        // 移除专门针对项目"k"的特殊处理
-        // 统一使用相同的样式和跳转逻辑
-        
-        card.style.cssText = 'background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); transition: transform 0.3s ease; cursor: pointer;';
-        
-        card.addEventListener('mouseenter', function() {
-            this.style.transform = 'translateY(-5px)';
-        });
-        
-        card.addEventListener('mouseleave', function() {
-            this.style.transform = 'translateY(0)';
-        });
-        
-        // 统一使用相同的跳转逻辑
-        card.onclick = () => {
-            const currentScroll = window.pageYOffset;
-            window.location.href = `${project.id}/index.html?scrollPos=${currentScroll}`;
-        };
-    }
-});
+    
+              projects.forEach(project => {
+                if (project.description !== "Coming Soon") {
+                    const card = document.createElement('div');
+                    card.className = 'project-card';
+                    
+                        card.style.cssText = 'background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); transition: transform 0.3s ease; cursor: pointer;';
+                        
+                        card.addEventListener('mouseenter', function() {
+                            this.style.transform = 'translateY(-5px)';
+                        });
+                        
+                        card.addEventListener('mouseleave', function() {
+                            this.style.transform = 'translateY(0)';
+                        });
+                        
+                        // 使用URL参数保存滚动位置后跳转
+                        card.onclick = () => {
+                            const currentScroll = window.pageYOffset;
+                            window.location.href = `${project.id}/index.html?scrollPos=${currentScroll}`;
+                        };
+                    } else {
+                        // 使用URL参数保存滚动位置后跳转
+                        card.onclick = () => {
+                            const currentScroll = window.pageYOffset;
+                            window.location.href = `${project.id}/index.html?scrollPos=${currentScroll}`;
+                        };
+                    }
 
                     const thumbnail = `/thumbnails/${project.id}.png`;
                     const [title, subtitle] = project.description.split('\n');
