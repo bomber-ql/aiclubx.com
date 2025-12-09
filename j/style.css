@@ -1,0 +1,110 @@
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    background-color: #f0f0f0;
+    font-family: Arial, sans-serif;
+}
+
+.back-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    color: black;
+    text-decoration: none;
+    font-size: 24px;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+}
+
+.back-button:hover {
+    transform: scale(1.2);
+}
+
+#gameContainer {
+    position: relative;
+}
+
+#gameCanvas {
+    border: 2px solid #333;
+    background: linear-gradient(45deg, #e0f7fa 0%, #fff1ff 25%, #f3e5f5 50%, #e8f5e9 75%, #e3f2fd 100%);
+    background-size: 200% 200%;
+    animation: gradientBG 10s ease infinite;
+    width: 1000px;
+    height: 600px;
+}
+
+.game-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 1000px;
+    margin-bottom: 10px;
+}
+
+#score {
+    font-size: 24px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+}
+
+.control-button {
+    padding: 8px 16px;
+    font-size: 16px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.control-button:hover {
+    background-color: #45a049;
+}
+
+#gameOver {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+#finalScore {
+    font-size: 24px;
+    margin: 10px 0;
+}
+
+#restartButton {
+    padding: 10px 20px;
+    font-size: 18px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#restartButton:hover {
+    background-color: #45a049;
+}

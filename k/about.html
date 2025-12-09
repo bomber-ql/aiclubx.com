@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于 Image2JPG</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* 内联初始渐变背景，确保页面加载立即显示 */
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: white; /* 文本默认颜色设置为白色 */
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* 关于页面样式 */
+        .about-container {
+            max-width: 900px;
+            margin: 150px auto 50px;
+            padding: 20px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start; /* 将整体内容左对齐 */
+        }
+        
+        .profile-section {
+            display: flex;
+            align-items: flex-start;
+            gap: 50px;
+            margin-bottom: 50px;
+            width: 100%;
+            flex-direction: row; /* 确保图片和文字并排显示 */
+        }
+        
+        .profile-section img {
+            max-width: 300px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* 联系方式样式 */
+        .contact-wrapper {
+            margin-top: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: center; /* 居中对齐 */
+        }
+        
+        .contact-section {
+            display: flex;
+            align-items: center; /* 改为居中对齐 */
+            gap: 40px;
+            max-width: 500px;
+        }
+        
+        .wechat-container {
+            flex-shrink: 0;
+        }
+        
+        .qr-image {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            background: white;
+            padding: 5px;
+            transition: transform 0.2s ease;
+        }
+        
+        .qr-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .other-contacts {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start; /* 保持文字左对齐 */
+            gap: 20px;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.2s;
+        }
+        
+        .contact-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .contact-item i {
+            font-size: 22px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .contact-item a {
+            text-decoration: none;
+            color: white;
+            font-size: 16px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .contact-section {
+                flex-direction: column;
+                gap: 30px;
+                align-items: center; /* 在移动设备上也保持居中对齐 */
+            }
+            
+            .other-contacts {
+                align-items: center; /* 在移动设备上文字也居中对齐 */
+            }
+            
+            .contact-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+        
+        /* 导航栏样式 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .language-switcher {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+            margin-right: 20px;
+        }
+        
+        .language-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .language-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .language-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 40px;
+            margin-right: 10px;
+        }
+        
+        .logo-text {
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #f0f0f0;
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-section {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+    <!-- 添加Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="image/icon.svg" alt="Logo">
+            <span class="logo-text">Image2JPG</span>
+        </div>
+        <div class="language-switcher">
+            <button class="language-btn" data-lang="zh">中文</button>
+            <button class="language-btn" data-lang="en">English</button>
+        </div>
+        <div class="nav-links">
+            <a href="https://Image2JPG.aiclubx.com" target="_blank" data-i18n="nav.home">AIclubX</a>
+            <a href="https://image2jpg.aiclubx.com/">Image2JPG</a>
+            <a href="about.html" data-i18n="nav.about">About</a>
+        </div>
+    </nav>
+
+    <div class="about-container">
+        <div class="profile-section">
+            <img src="image/nice logo.jpg" alt="Nice Logo" data-i18n-alt="logo.image">
+            <div>
+                <h2 data-i18n="origin.title">起源</h2>
+                <p data-i18n="origin.story">曾经有个连"Hello World"都不会写的人，某天盯着Mac里各种格式的图片发愁："要是有个一键转换称jpg的小工具该多好！"
+                    在咖啡和AI助手的双重加持下，这个编程小白居然真的捣鼓出了第一个版本——它简陋得像个毛坯房，但神奇的是，朋友们试用后纷纷变成了自来水："这也太方便了吧！""求分享！""能不能加个批量处理功能？"
+                    就这样，这个诞生于深夜奇想的工具，像邻居家的猫咪一样不请自来地闯进了更多人的电脑。现在，它已经长成了能处理各种图片转换需求的小能手，而最让我感动的是，每个功能更新背后都藏着用户们的真实需求。
+                    从"自己用着玩"到"大家一起用"，这段旅程最棒的发现是：好工具不一定要来自技术大神，有时候，一个真实的需求加上一点点勇气，就能创造意想不到的价值。</p>
+            </div>
+        </div>
+        
+        <div class="contact-wrapper">
+            <div class="contact-section">
+                <div class="wechat-container">
+                    <img src="image/wechat-qr.jpg" alt="微信二维码" class="qr-image" data-i18n-alt="wechat.qr">
+                </div>
+                
+                <div class="other-contacts">
+                    <div class="contact-item">
+                        <i class="fa-solid fa-envelope"></i>
+                        <a href="mailto:bomber_ql@sina.com">bomber_ql@sina.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fa-solid fa-globe"></i>
+                        <a href="https://www.aiclubx.com" target="_blank">www.aiclubx.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 国际化文本
+        const i18n = {
+            'en': {
+                'title': 'About Image2JPG',
+                'nav.home': 'AIclubX',
+                'nav.about': 'About',
+                'logo.image': 'Nice Logo',
+                'origin.title': 'Origin',
+                'origin.story': 'Once upon a time, there was someone who couldn\'t even write "Hello World". One day, staring at various image formats in their Mac, they thought: "If only there was a simple tool to convert everything to JPG!" \n\nWith the help of coffee and an AI assistant, this programming novice actually managed to create the first version—it was as basic as they come, but amazingly, friends who tried it became instant fans: "This is so convenient!" "Please share it!" "Can you add batch processing?" \n\nJust like that, this tool born from a late-night idea snuck into more people\'s computers like a neighbor\'s cat. Now, it has grown into a capable assistant for various image conversion needs, and what touches me most is that every feature update stems from real user needs. \n\nFrom "personal use" to "shared use", the best discovery of this journey is: great tools don\'t have to come from tech wizards; sometimes, a genuine need plus a bit of courage can create unexpected value.',
+                'wechat.qr': 'WeChat QR Code'
+            },
+            'zh': {
+                'title': '关于 Image2JPG',
+                'nav.home': 'AIclubX',
+                'nav.about': '关于',
+                'logo.image': 'Nice Logo',
+                'origin.title': '起源',
+                'origin.story': '曾经有个连"Hello World"都不会写的人，某天盯着Mac里各种格式的图片发愁："要是有个一键转换称jpg的小工具该多好！"\n\n在咖啡和AI助手的双重加持下，这个编程小白居然真的捣鼓出了第一个版本——它简陋得像个毛坯房，但神奇的是，朋友们试用后纷纷变成了自来水："这也太方便了吧！""求分享！""能不能加个批量处理功能？"\n\n就这样，这个诞生于深夜奇想的工具，像邻居家的猫咪一样不请自来地闯进了更多人的电脑。现在，它已经长成了能处理各种图片转换需求的小能手，而最让我感动的是，每个功能更新背后都藏着用户们的真实需求。\n\n从"自己用着玩"到"大家一起用"，这段旅程最棒的发现是：好工具不一定要来自技术大神，有时候，一个真实的需求加上一点点勇气，就能创造意想不到的价值。',
+                'wechat.qr': '微信二维码'
+            }
+        };
+
+        // 获取用户首选语言
+        function getUserPreferredLanguage() {
+            // 从localStorage获取保存的语言设置
+            const savedLang = localStorage.getItem('preferredLanguage');
+            if (savedLang && (savedLang === 'en' || savedLang === 'zh')) {
+                return savedLang;
+            }
+            
+            // 从浏览器语言获取
+            const browserLang = navigator.language || navigator.userLanguage;
+            return browserLang.startsWith('zh') ? 'zh' : 'en';
+        }
+
+        // 设置页面语言
+        function setLanguage(lang) {
+            // 更新HTML lang属性
+            document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+            
+            // 更新页面标题
+            document.title = i18n[lang]['title'];
+            
+            // 更新所有带有data-i18n属性的元素
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (i18n[lang][key]) {
+                    if (element.tagName === 'INPUT' && element.type === 'submit') {
+                        element.value = i18n[lang][key];
+                    } else if (element.hasAttribute('placeholder')) {
+                        element.placeholder = i18n[lang][key];
+                    } else {
+                        element.textContent = i18n[lang][key];
+                    }
+                }
+            });
+            
+            // 更新所有带有data-i18n-alt属性的元素
+            document.querySelectorAll('[data-i18n-alt]').forEach(element => {
+                const key = element.getAttribute('data-i18n-alt');
+                if (i18n[lang][key]) {
+                    element.alt = i18n[lang][key];
+                }
+            });
+            
+            // 更新语言切换按钮状态
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                if (btn.getAttribute('data-lang') === lang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // 保存语言偏好
+            localStorage.setItem('preferredLanguage', lang);
+            
+            // 更新当前语言变量
+            window.currentLang = lang;
+        }
+
+        // 页面加载时设置语言
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取用户首选语言
+            const preferredLang = getUserPreferredLanguage();
+            
+            // 设置初始语言
+            setLanguage(preferredLang);
+            
+            // 添加语言切换按钮事件监听
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lang = this.getAttribute('data-lang');
+                    setLanguage(lang);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

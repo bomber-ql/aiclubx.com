@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drink</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module">
+        import { audioPlayer } from './audio.js';
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const promptText = document.getElementById('space-prompt');
+            promptText.textContent = 'Hold mouse to serve beer 按住鼠标送酒';
+
+            function startAnimation() {
+                const a01 = document.getElementById('a-01');
+                const a02 = document.getElementById('a-02');
+                const a03 = document.getElementById('a-03');
+                const a04 = document.getElementById('a-04');
+                const a042 = document.getElementById('a-04-2');
+                const a043 = document.getElementById('a-04-3');
+
+                // 确保元素存在
+                if (!a01 || !a02 || !a03 || !a04) {
+                    console.error('One or more SVG elements not found');
+                    return;
+                }
+
+                // 移除之前的类，确保动画可以重新开始
+                a04.classList.remove('move-to-right');
+                if (a042) a042.classList.remove('move-to-right');
+                if (a043) a043.classList.remove('move-to-right');
+                
+                // 强制重绘
+                void a04.offsetWidth;
+                if (a042) void a042.offsetWidth;
+                if (a043) void a043.offsetWidth;
+                
+                // 激活第二和第三个方框中的a-04元素，使它们在移动过程中显示
+                if (a042) {
+                    a042.classList.remove('hidden');
+                    a042.classList.add('active');
+                }
+                if (a043) {
+                    a043.classList.remove('hidden');
+                    a043.classList.add('active');
+                }
+                
+                a01.classList.remove('active');
+                a02.classList.add('active');
+                a04.classList.add('move-to-right');
+                if (a042) a042.classList.add('move-to-right');
+                if (a043) a043.classList.add('move-to-right');
+                console.log('Adding move-to-right class to a04:', a04);
+
+                setTimeout(() => {
+                    a02.classList.remove('active');
+                    a03.classList.add('active');
+                }, 1000);
+            }
+
+            function resetAnimation() {
+                const elements = document.querySelectorAll('.svg-item');
+                elements.forEach(el => {
+                    el.classList.remove('active', 'move-to-right');
+                });
+                document.getElementById('a-01').classList.add('active');
+                document.getElementById('a-04').classList.add('active');
+                
+                // 确保第二和第三个框中的a-04元素隐藏
+                const a042 = document.getElementById('a-04-2');
+                const a043 = document.getElementById('a-04-3');
+                if (a042) a042.classList.add('hidden');
+                if (a043) a043.classList.add('hidden');
+            }
+
+            function handleMouseDown() {
+                if (audioPlayer.audioContext.state === 'suspended') {
+                    audioPlayer.audioContext.resume();
+                }
+                audioPlayer.startPlayback();
+                startAnimation();
+            }
+
+            function handleMouseUp() {
+                resetAnimation();
+            }
+
+            document.addEventListener('mousedown', handleMouseDown);
+            document.addEventListener('mouseup', handleMouseUp);
+        });
+    </script>
+</head>
+<body>
+    <a href="../index.html" class="back-button">←</a>
+    <div class="container">
+        <div class="frame frame-1">
+            <div class="svg-item background"><img src="svg/a-05.webp"></div>
+            <div id="a-04" class="svg-item active"><img src="svg/a-04.webp"></div>
+        </div>
+        <div class="frame frame-2">
+            <div class="svg-item background"><img src="svg/a-06.webp"></div>
+            <div id="a-04-2" class="svg-item hidden"><img src="svg/a-04.webp"></div>
+        </div>
+        <div class="frame frame-3">
+            <div id="a-01" class="svg-item active"><img src="svg/a-01.webp"></div>
+            <div id="a-02" class="svg-item"><img src="svg/a-02.webp"></div>
+            <div id="a-03" class="svg-item"><img src="svg/a-03.webp"></div>
+            <div id="a-04-3" class="svg-item hidden"><img src="svg/a-04.webp"></div>
+        </div>
+    </div>
+    <div id="space-prompt" class="prompt">Hold mouse to serve beer 按住鼠标送酒</div>
+</body>
+</html>

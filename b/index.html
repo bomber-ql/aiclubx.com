@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slot Machine Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="../index.html" class="back-button">←</a>
+    <div class="slot-machine-container">
+        <div class="slot-machine">
+            <!-- 基础状态 - 老虎机外壳 -->
+            <div class="machine-base">
+                <img src="./svg/1-01.svg" alt="老虎机基础状态">
+            </div>
+            
+            <!-- 点击状态 - 老虎机被按下 -->
+            <div class="machine-clicked">
+                <img src="./svg/1-02.svg" alt="老虎机点击状态">
+            </div>
+            
+            <!-- 屏幕区域 -->
+            <div class="screen-container">
+                <!-- 屏幕背景 -->
+                <div class="screen-background">
+                    <img src="./svg/1-03.svg" alt="屏幕1" class="screen-bg screen-1">
+                    <img src="./svg/1-04.svg" alt="屏幕2" class="screen-bg screen-2">
+                    <img src="./svg/1-05.svg" alt="屏幕3" class="screen-bg screen-3">
+                </div>
+                
+                <!-- 符号容器 -->
+                <div class="symbols-container" id="reel1">
+                    <div class="symbol-list"></div>
+                </div>
+                <div class="symbols-container" id="reel2">
+                    <div class="symbol-list"></div>
+                </div>
+                <div class="symbols-container" id="reel3">
+                    <div class="symbol-list"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 胜利特效容器 -->
+        <div class="fireworks-container"></div>
+    </div>
+    
+    
+    <script src="script.js"></script>
+</body>
+</html>

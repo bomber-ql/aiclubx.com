@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | AI Club X</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 内联初始渐变背景，确保页面加载立即显示 */
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: white; /* 文本默认颜色设置为白色 */
+        }
+        
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+
+        
+        /* 关于页面样式 */
+        .about-container {
+            max-width: 900px;
+            margin: 150px auto 50px;
+            padding: 20px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start; /* 将整体内容左对齐 */
+        }
+        
+        .profile-section {
+            display: flex;
+            align-items: flex-start;
+            gap: 50px;
+            margin-bottom: 50px;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-section {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        .profile-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .profile-info {
+            flex: 1;
+        }
+        
+        .profile-info h1 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3); /* 增强阴影效果 */
+        }
+        
+        .profile-info h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: normal;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 2px 3px rgba(0,0,0,0.2);
+        }
+        
+        .bio {
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .bio p {
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3); /* 文字阴影增强可读性 */
+            margin-bottom: 1em;
+            font-size: 1.05em;
+            backdrop-filter: blur(2px); /* 微妙的文字背景模糊 */
+            padding: 5px 0;
+        }
+        
+        /* 调整后的联系区域 - 与文字左侧对齐 */
+        .contact-wrapper {
+            align-self: flex-start; /* 自身左对齐 */
+            margin-top: 30px;
+            margin-left: 200px; /* 设置左边距使其与个人简介文字对齐 */
+        }
+        
+        .contact-section {
+            display: flex;
+            align-items: center;
+            gap: 40px; /* 微信与联系方式之间的间距 */
+            max-width: 500px;
+        }
+        
+        /* 微信二维码样式 */
+        .wechat-container {
+            flex-shrink: 0; /* 防止二维码被压缩 */
+        }
+        
+        .qr-image {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            background: white; /* 确保二维码有白色背景 */
+            padding: 5px;
+            transition: transform 0.2s ease;
+        }
+        
+        .qr-image:hover {
+            transform: scale(1.05);
+        }
+        
+        /* 其他联系方式 - 左对齐 */
+        .other-contacts {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start; /* 左对齐 */
+            gap: 20px;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.2s;
+        }
+        
+        .contact-item:hover {
+            transform: translateX(5px); /* 向右移动 */
+        }
+        
+        .contact-item i {
+            font-size: 22px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .contact-item a {
+            text-decoration: none;
+            color: white;
+            font-size: 16px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .about-container {
+                align-items: center; /* 在小屏幕上居中对齐 */
+            }
+            
+            .profile-section {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .contact-wrapper {
+                align-self: center; /* 在小屏幕上居中 */
+                margin-left: 0; /* 移除左侧偏移 */
+            }
+            
+            .contact-section {
+                flex-direction: column;
+                gap: 30px;
+                align-items: center;
+            }
+            
+            .other-contacts {
+                align-items: center; /* 移动端居中对齐 */
+            }
+            
+            .contact-item:hover {
+                transform: translateY(-2px); /* 移动端改为向上移动 */
+            }
+        }
+    </style>
+    <!-- 添加Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 立即加载背景脚本 -->
+    <script src="background.js"></script>
+    <!-- 加载语言切换脚本 -->
+    <script src="language.js"></script>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-content">
+            <img src="svg/logo.svg" alt="AI Club X" class="logo">
+            <ul class="nav-links">
+                <li>
+                    <a href="index.html" data-lang="zh">首页</a>
+                    <a href="index.html" data-lang="en">Home</a>
+                </li>
+                <li>
+                    <a href="https://image2jpg.aiclubx.com" data-lang="zh">Mage2JPG</a>
+                    <a href="https://image2jpg.aiclubx.com" data-lang="en">Mage2JPG</a>
+                </li>
+                <li>
+                    <a href="https://idea.aiclubx.com/" data-lang="zh">AI Blog</a>
+                    <a href="https://idea.aiclubx.com/" data-lang="en">AI Blog</a>
+                </li>
+                <li>
+                    <a href="about.html" data-lang="zh">关于</a>
+                    <a href="about.html" data-lang="en">About</a>
+                </li>
+                <!-- 语言切换按钮将由language.js自动添加 -->
+            </ul>
+        </div>
+    </nav>
+
+
+    <!-- 关于页面具体内容 -->
+    <div class="about-container">
+        <div class="profile-section">
+            <img src="images/ql-compressed.jpg" alt="作者照片" class="profile-photo">
+            <div class="profile-info">
+                <h1 data-lang="zh">一堆薄码</h1>
+                <h1 data-lang="en">Q.L.</Q></Q></h1>
+                
+                <h2 data-lang="zh">AI创新实践者 | 数字营销专家</h2>
+                <h2 data-lang="en">AI Innovation Practitioner | Digital Marketing Expert</h2>
+                
+                <div class="bio">
+                    <!-- 中文版内容 -->
+                    <div data-lang="zh">
+                        <p>作为一名AI创新实践者和数字营销专家，我致力于探索人工智能与创意产业的交叉领域。我相信AI技术正在重塑我们创造、沟通和协作的方式，而掌握这些工具将成为未来的关键竞争力。</p>
+                        <p>我拥有20年数字营销经验，曾服务于多家知名品牌，帮助他们实现营销数字化转型。自2020年起，我开始深入研究AI辅助创意和生成式内容技术，并在实际项目中取得了显著成果。</p>
+                        <p>通过AI Club X平台，我希望分享我的实践经验，帮助更多人了解AI工具如何赋能营销、创意和编程领域，打破技术壁垒，释放创意潜能。</p>
+                    </div>
+                    
+                    <!-- 英文版内容 -->
+                    <div data-lang="en">
+                        <p>As an AI innovation practitioner and digital marketing expert, I am dedicated to exploring the intersection of artificial intelligence and creative industries. I believe AI technology is reshaping how we create, communicate, and collaborate, and mastering these tools will be a key competitive advantage in the future.</p>
+                        <p>With 20 years of digital marketing experience, I have served numerous well-known brands, helping them achieve digital transformation in marketing. Since 2020, I have been deeply researching AI-assisted creativity and generative content technology, achieving significant results in practical projects.</p>
+                        <p>Through the AI Club X platform, I hope to share my practical experience and help more people understand how AI tools can empower marketing, creativity, and programming fields, breaking technical barriers and unleashing creative potential.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 调整联系信息与文字左侧对齐 -->
+        <div class="contact-wrapper">
+            <div class="contact-section">
+                <!-- 微信二维码 -->
+                <div class="wechat-container">
+                    <img src="images/wechat-qr.jpg" alt="微信二维码" class="qr-image">
+                </div>
+                
+                <!-- 邮箱和网站 - 左对齐 -->
+                <div class="other-contacts">
+                    <div class="contact-item">
+                        <i class="fa-solid fa-envelope"></i>
+                        <a href="mailto:bomber_ql@sina.com">bomber_ql@sina.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fa-solid fa-globe"></i>
+                        <a href="https://www.aiclubx.com" target="_blank">www.aiclubx.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

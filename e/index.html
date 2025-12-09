@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roast</title>
+    <style>
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .back-button:hover {
+            transform: scale(1.2);
+        }
+
+        canvas {
+            background: #000;
+            display: block;
+        }
+        body {
+            margin: 0;
+            overflow: hidden;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body>
+    <a href="../index.html" class="back-button">←</a>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let dpr = window.devicePixelRatio || 1;
+        let logicalWidth, logicalHeight;
+
+        // 动态调整画布尺寸
+        function resizeCanvas() {
+    logicalWidth = window.innerWidth;
+    logicalHeight = window.innerHeight;
+    
+    canvas.width = logicalWidth * dpr;
+    canvas.height = logicalHeight * dpr;
+    canvas.style.width = logicalWidth + 'px';
+    canvas.style.height = logicalHeight + 'px';
+    ctx.scale(dpr, dpr);
+    
+    initFace(); // 重新初始化脸部元素
+}
+
+        // 状态参数
+        let hue = 0;
+        const particles = [];
+        let audioContext, analyser;
+        let isAnimating = false;
+
+        // 表情配置
+        const face = {
+            leftEyes: ['>', '◕', '≧', '＾', '~', 'ω', '▽', '◇', '◉', '☉', '◎', '@', '#', '$', '%', '&', '*'],
+            rightEyes: ['>', '◕', '≧', '＾', '~', 'ω', '▽', '◇', '◉', '☉', '◎', '@', '#', '$', '%', '&', '*'],
+            currentLeft: '>',
+            currentRight: '~',
+            color: '#00f',
+            lastChange: 0,
+            eyeOffset: 0.2, // 相对画布宽度的偏移比例
+            fontSize: 140    // 基准字号
+        };
+
+        // 嘴部配置
+        const mouth = {
+            segments: 40,
+            baseWidth: 0.6,  // 相对画布宽度比例
+            baseHeight: 50, 
+            upperLine: [],
+            lowerLine: [],
+            particles: []
+        };
+
+        const faceFrame = {
+            lines: [],
+            offset: 0
+        };
+
+        // 初始化脸部边框
+        // 修改初始化脸部边框函数
+        function initFaceFrame() {
+            faceFrame.lines = [];
+            const centerX = logicalWidth / 2;
+            const centerY = logicalHeight / 2;
+            const radius = Math.min(logicalWidth, logicalHeight) * 0.4;
+            const segments = 36; // 线条数量
+
+            for (let i = 0; i < segments; i++) {
+                const angle = (i / segments) * Math.PI * 2;
+                const x1 = centerX + Math.cos(angle) * radius * 0.7;
+                const y1 = centerY + Math.sin(angle) * radius * 0.7;
+                const x2 = centerX + Math.cos(angle) * radius;
+                const y2 = centerY + Math.sin(angle) * radius;
+                
+                faceFrame.lines.push({
+                    x1, y1, x2, y2,
+                    angle: angle,
+                    baseRadius: radius * 0.7,
+                    maxRadius: radius,
+                    speedX: (Math.random() - 0.5) * 4,
+                    speedY: (Math.random() - 0.5) * 4,
+                    rotation: 0,
+                    rotationSpeed: (Math.random() - 0.5) * 0.1,
+                    alpha: 1,
+                    offsetX: 0, offsetY: 0
+                });
+            }
+        }
+
+        // 修改绘制脸部边框函数
+        function drawFaceFrame(vol) {
+            const centerX = logicalWidth / 2;
+            const centerY = logicalHeight / 2;
+            const damping = 0.5;
+
+            faceFrame.lines.forEach(line => {
+                if (vol > 0) {
+                    // 放射状运动
+                    line.baseRadius += Math.sin(Date.now() * 0.003) * 2 * vol;
+                    line.maxRadius += Math.cos(Date.now() * 0.002) * 3 * vol;
+                    
+                    // 旋转效果
+                    line.angle += vol * 0.02;
+                    
+                    // 更新线条位置
+                    line.x1 = centerX + Math.cos(line.angle) * line.baseRadius;
+                    line.y1 = centerY + Math.sin(line.angle) * line.baseRadius;
+                    line.x2 = centerX + Math.cos(line.angle) * line.maxRadius;
+                    line.y2 = centerY + Math.sin(line.angle) * line.maxRadius;
+                    
+                    line.alpha = Math.min(1, 0.3 + vol);
+                } else {
+                    line.baseRadius *= (1 - damping * 0.1);
+                    line.maxRadius *= (1 - damping * 0.1);
+                    line.alpha = Math.max(0.3, line.alpha * (1 - damping * 0.1));
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(line.x1, line.y1);
+                ctx.lineTo(line.x2, line.y2);
+                ctx.strokeStyle = `hsla(${hue}, 100%, 60%, ${line.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+        }
+
+        // 初始化嘴部线段
+        function initMouth() {
+    mouth.upperLine = [];
+    mouth.lowerLine = [];
+    
+    const centerX = logicalWidth / 2;
+    const baseWidth = logicalWidth * mouth.baseWidth * 0.5; // 缩短基础宽度 50%
+    const startX = centerX - baseWidth / 2;
+    const segmentWidth = baseWidth / mouth.segments;
+
+    // 上唇
+    for (let i = 0; i < mouth.segments; i++) {
+        const x = startX + i * segmentWidth;
+        const y = logicalHeight / 2 + logicalHeight * 0.2;
+        mouth.upperLine.push({ 
+            x1: x, y1: y, 
+            x2: x + segmentWidth, y2: y,
+            offsetX: 0, offsetY: 0 
+        });
+    }
+
+    // 下唇
+    for (let i = 0; i < mouth.segments; i++) {
+        const x = startX + i * segmentWidth;
+        const y = logicalHeight / 2 + logicalHeight * 0.2;
+        mouth.lowerLine.push({ 
+            x1: x, y1: y, 
+            x2: x + segmentWidth, y2: y,
+            offsetX: 0, offsetY: 0 
+        });
+    }
+}
+
+        // 初始化基础界面
+        function initFace() {
+            initFaceFrame();
+            initMouth();
+            drawEyes();
+        }
+
+        // 动态眼睛绘制
+        function drawEyes() {
+            const fontSize = Math.min(face.fontSize * (logicalWidth / 1920), 140);
+            ctx.font = `bold ${fontSize}px Arial`;
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = face.color;
+            
+            const leftX = logicalWidth/2 - logicalWidth * face.eyeOffset;
+            const rightX = logicalWidth/2 + logicalWidth * face.eyeOffset;
+            const eyeY = logicalHeight/2 - logicalHeight * 0.1;
+            
+            ctx.fillText(face.currentLeft, leftX, eyeY);
+            ctx.fillText(face.currentRight, rightX, eyeY);
+        }
+
+        // 随机改变眼睛表情
+        function changeExpression() {
+            face.currentLeft = face.leftEyes[Math.floor(Math.random() * face.leftEyes.length)];
+            face.currentRight = face.rightEyes[Math.floor(Math.random() * face.rightEyes.length)];
+        }
+
+        // 绘制脸部边框
+        function drawFaceFrame(vol) {
+            const damping = 0.5;
+
+            faceFrame.lines.forEach(line => {
+                if (vol > 0) {
+                    line.offsetX += line.speedX * vol;
+                    line.offsetY += line.speedY * vol;
+                } else {
+                    line.offsetX *= (1 - damping);
+                    line.offsetY *= (1 - damping);
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(line.x1 + line.offsetX, line.y1 + line.offsetY);
+                ctx.lineTo(line.x2 + line.offsetX, line.y2 + line.offsetY);
+                ctx.strokeStyle = `hsl(${hue}, 100%, 60%)`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+        }
+
+        // 更新嘴部粒子残影
+        function updateMouthParticles() {
+            mouth.particles.forEach((p, index) => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${hue}, 100%, 70%, ${p.alpha})`;
+                ctx.fill();
+                
+                p.x += Math.cos(p.angle) * p.speed;
+                p.y += Math.sin(p.angle) * p.speed;
+                p.alpha -= 0.02;
+                
+                if (p.alpha <= 0 || p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
+                    mouth.particles.splice(index, 1);
+                }
+            });
+        }
+
+        // 眼睛粒子系统
+        function updateParticles(vol) {
+            if (vol > 0.1) {
+                for (let i = 0; i < vol * 3; i++) {
+                    particles.push({
+                        x: logicalWidth / 2 - logicalWidth * face.eyeOffset,
+                        y: logicalHeight / 2 - logicalHeight * 0.1,
+                        speed: Math.random() * 3 + 2,
+                        angle: Math.PI + (Math.random() - 0.5) * 0.5,
+                        alpha: 1
+                    });
+                }
+
+                for (let i = 0; i < vol * 3; i++) {
+                    particles.push({
+                        x: logicalWidth / 2 + logicalWidth * face.eyeOffset,
+                        y: logicalHeight / 2 - logicalHeight * 0.1,
+                        speed: Math.random() * 3 + 2,
+                        angle: (Math.random() - 0.5) * 0.5,
+                        alpha: 1
+                    });
+                }
+            }
+
+            particles.forEach((p, index) => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${hue}, 100%, 70%, ${p.alpha})`;
+                ctx.fill();
+
+                p.x += Math.cos(p.angle) * p.speed;
+                p.y += Math.sin(p.angle) * p.speed;
+                p.alpha -= 0.02;
+
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+        }
+
+        // 绘制嘴部
+        function drawMouth(vol) {
+            const damping = 0.5;
+
+            mouth.upperLine.forEach(segment => {
+                if (vol > 0) {
+                    segment.offsetX += (Math.random() - 0.5) * 20 * vol;  // 加倍
+                    segment.offsetY += (Math.random() - 0.5) * 40 * vol;  // 加倍
+                } else {
+                    segment.offsetX *= (1 - damping);
+                    segment.offsetY *= (1 - damping);
+                }
+
+                segment.offsetX = Math.min(Math.max(segment.offsetX, -40), 40);  // 加倍
+                segment.offsetY = Math.min(Math.max(segment.offsetY, -80), 80);  // 加倍
+
+                ctx.beginPath();
+                ctx.moveTo(segment.x1 + segment.offsetX, segment.y1 + segment.offsetY);
+                ctx.lineTo(segment.x2 + segment.offsetX, segment.y2 + segment.offsetY);
+                ctx.strokeStyle = `hsl(${hue}, 100%, 60%)`;
+                ctx.lineWidth = 4;
+                ctx.stroke();
+            });
+
+            mouth.lowerLine.forEach(segment => {
+                if (vol > 0) {
+                    segment.offsetX += (Math.random() - 0.5) * 20 * vol;  // 加倍
+                    segment.offsetY += (Math.random() - 0.5) * 40 * vol;  // 加倍
+                } else {
+                    segment.offsetX *= (1 - damping);
+                    segment.offsetY *= (1 - damping);
+                }
+
+                segment.offsetX = Math.min(Math.max(segment.offsetX, -40), 40);  // 加倍
+                segment.offsetY = Math.min(Math.max(segment.offsetY, -80), 80);  // 加倍
+
+                ctx.beginPath();
+                ctx.moveTo(segment.x1 + segment.offsetX, segment.y1 + segment.offsetY);
+                ctx.lineTo(segment.x2 + segment.offsetX, segment.y2 + segment.offsetY);
+                ctx.strokeStyle = `hsl(${hue}, 100%, 60%)`;
+                ctx.lineWidth = 4;
+                ctx.stroke();
+            });
+
+            if (vol > 0.1) {
+                for (let i = 0; i < 5; i++) {
+                    const x = logicalWidth / 2 + (Math.random() - 0.5) * logicalWidth * mouth.baseWidth;
+                    const y = logicalHeight / 2 + logicalHeight * 0.2 + (Math.random() - 0.5) * mouth.baseHeight;
+                    const angle = Math.atan2(y - logicalHeight / 2, x - logicalWidth / 2);
+                    mouth.particles.push({
+                        x,
+                        y,
+                        angle,
+                        speed: Math.random() * 5 + 3,
+                        alpha: 0.5,
+                        color: `hsl(${hue}, 100%, 60%)`
+                    });
+                }
+            }
+        }
+
+        // 音频处理
+        async function initAudio() {
+            if (isMobile) {
+                startTouchAnimation();
+                return;
+            }
+            
+            try {
+                // 先获取音频权限
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: { 
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    } 
+                });
+
+                // 权限获取成功后再初始化音频上下文
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+
+                const source = audioContext.createMediaStreamSource(stream);
+                source.connect(analyser);
+
+                startAnimation();
+            } catch (err) {
+                console.error('麦克风访问错误:', err);
+                alert('请允许浏览器访问麦克风以启用互动效果');
+                startFallbackAnimation(); // 失败时启动后备动画
+            }
+        }
+
+        // 动画循环
+        // 修改音量计算和阈值
+        function startAnimation() {
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hue = (hue + 1) % 360;
+                face.color = `hsl(${hue}, 100%, 60%)`;
+
+                let vol = 0;
+                if (audioContext && analyser) {
+                    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                    analyser.getByteFrequencyData(dataArray);
+                    
+                    let sum = 0;
+                    for (let i = 0; i < dataArray.length; i++) {
+                        sum += dataArray[i];
+                    }
+                    vol = sum / (dataArray.length * 255);
+                    
+                    // 提高阈值，降低敏感度
+                    const threshold = 0.1;  // 原来是0.02
+                    if (vol < threshold) {
+                        vol = 0;
+                    } else {
+                        vol = (vol - threshold) / (1 - threshold) * 0.8; // 降低响应强度
+                    }
+                }
+
+                if (Date.now() - face.lastChange > 300 && Math.random() < vol * 0.5) { // 降低表情变化频率
+                    changeExpression();
+                    face.lastChange = Date.now();
+                }
+
+                // 移除drawFaceFrame调用
+                drawEyes();
+                drawMouth(vol);
+                updateParticles(vol);
+                updateMouthParticles();
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        // 修改触摸动画，移除脸部线条
+        function startTouchAnimation() {
+            isAnimating = true;
+            touchSpeed = 1;
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hue = (hue + 1) % 360;
+                face.color = `hsl(${hue}, 100%, 60%)`;
+
+                const vol = 0.3;  // 降低固定音量值
+
+                if (Date.now() - face.lastChange > 300 && Math.random() < 0.05) {
+                    changeExpression();
+                    face.lastChange = Date.now();
+                }
+
+                drawEyes();
+                drawMouth(vol);
+                updateParticles(vol);
+                updateMouthParticles();
+
+                if (isAnimating) {
+                    requestAnimationFrame(animate);
+                } else {
+                    resetElements();
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    drawEyes();
+                    drawMouth(0);
+                }
+            }
+
+            animate();
+        }
+
+        // 添加重置函数
+        function resetElements() {
+            faceFrame.lines.forEach(line => {
+                line.offsetX = 0;
+                line.offsetY = 0;
+            });
+            
+            mouth.upperLine.forEach(segment => {
+                segment.offsetX = 0;
+                segment.offsetY = 0;
+            });
+            
+            mouth.lowerLine.forEach(segment => {
+                segment.offsetX = 0;
+                segment.offsetY = 0;
+            });
+            
+            particles.length = 0;
+            mouth.particles.length = 0;
+            touchSpeed = 0;
+        }
+
+        // 修改触摸动画
+        function startTouchAnimation() {
+            isAnimating = true;
+            touchSpeed = 1;
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hue = (hue + 1) % 360;
+                face.color = `hsl(${hue}, 100%, 60%)`;
+
+                // 移除速度衰减，保持恒定的动画强度
+                const vol = 0.8;  // 使用固定的音量值
+
+                if (Date.now() - face.lastChange > 200 && Math.random() < 0.1) {
+                    changeExpression();
+                    face.lastChange = Date.now();
+                }
+
+                // 增强随机运动效果
+                faceFrame.lines.forEach(line => {
+                    // 随机改变运动方向
+                    if (Math.random() < 0.1) {
+                        line.speedX = (Math.random() - 0.5) * 15;
+                        line.speedY = (Math.random() - 0.5) * 15;
+                        line.rotationSpeed = (Math.random() - 0.5) * 0.3;
+                    }
+
+                    // 应用运动和旋转
+                    line.offsetX += line.speedX + (Math.random() - 0.5) * 5;
+                    line.offsetY += line.speedY + (Math.random() - 0.5) * 5;
+                    line.rotation = (line.rotation || 0) + (line.rotationSpeed || 0);
+
+                    // 限制运动范围
+                    line.offsetX = Math.min(Math.max(line.offsetX, -50), 50);
+                    line.offsetY = Math.min(Math.max(line.offsetY, -50), 50);
+                });
+
+                drawFaceFrame(vol);
+                drawEyes();
+                drawMouth(vol);
+                updateParticles(vol);
+                updateMouthParticles();
+
+                if (isAnimating) {
+                    requestAnimationFrame(animate);
+                } else {
+                    resetElements();
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    drawFaceFrame(0);
+                    drawEyes();
+                    drawMouth(0);
+                }
+            }
+
+            animate();
+        }
+
+        // 修改交互处理函数
+        function handleInteraction(event) {
+            event.preventDefault();
+            
+            if (isMobile) {
+                if (event.type === 'touchstart') {
+                    isAnimating = true;
+                    startTouchAnimation();
+                } else if (event.type === 'touchend') {
+                    isAnimating = false;
+                }
+            } else if (!audioContext) {
+                initAudio();
+            }
+        }
+
+        // 移除重复的事件监听器
+        canvas.removeEventListener('touchend', handleInteraction);
+        canvas.removeEventListener('touchstart', handleInteraction);
+        
+        // 重新添加事件监听器
+        canvas.addEventListener('touchstart', handleInteraction);
+        canvas.addEventListener('touchend', handleInteraction);
+        canvas.addEventListener('click', handleInteraction);
+
+        // 添加触摸结束事件处理
+        canvas.addEventListener('touchend', () => {
+            lastTouchTime = 0;
+        });
+
+        // 首次加载绘制
+        resizeCanvas();
+
+        // 窗口事件监听
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', resizeCanvas);
+        
+        // 删除重复的函数定义，保留上面的事件监听
+        canvas.addEventListener('touchstart', handleInteraction);
+        canvas.addEventListener('click', handleInteraction);
+
+        // 添加设备检测
+        let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        let touchSpeed = 0;
+        let lastTouchTime = 0;
+    </script>
+</body>
+</html>

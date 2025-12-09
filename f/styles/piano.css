@@ -1,0 +1,29 @@
+.piano-container {
+    margin: 100px auto 0;
+    max-width: 800px;
+    padding: 20px;
+}
+
+.piano-keyboard {
+    display: flex;
+    gap: 2px;
+    justify-content: center;
+}
+
+.piano-key {
+    width: 60px;
+    height: 120px;
+    border: 2px solid #333;
+    border-radius: 4px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.piano-key.active {
+    background-color: #ffd700;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}

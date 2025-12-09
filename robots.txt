@@ -1,0 +1,34 @@
+User-agent: *
+Allow: /
+Allow: /*.html
+Allow: /*.css
+Allow: /*.js
+Allow: /*.json
+Allow: /svg/
+Allow: /images/
+
+# Google 爬虫特定规则
+User-agent: Googlebot
+Allow: /
+Allow: /*.html
+Allow: /*.css
+Allow: /*.js
+Allow: /*.json
+Allow: /svg/
+Allow: /images/
+
+# 禁止访问构建和临时文件目录
+Disallow: /k/build/
+Disallow: /k/dist/
+Disallow: /k/__pycache__/
+Disallow: /k/*.pyc
+Disallow: /k/*.pyo
+Disallow: /k/*.pyd
+Disallow: /k/.pytest_cache/
+Disallow: /k/.coverage
+Disallow: /k/htmlcov/
+
+# 允许访问项目页面
+Allow: /k/index.html
+Allow: /k/static/
+Allow: /k/templates/ 

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piano</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="styles/piano.css">
+    <style>
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: #333;
+            text-decoration: none;
+            font-size: 24px;
+            z-index: 1001;
+        }
+    </style>
+</head>
+<body>
+    <a href="../index.html" class="back-button">←</a>
+
+
+    <!-- 页面具体内容 -->
+    <div class="piano-container">
+        <div class="piano-keyboard">
+            <div class="piano-key" data-note="1">1</div>
+            <div class="piano-key" data-note="2">2</div>
+            <div class="piano-key" data-note="3">3</div>
+            <div class="piano-key" data-note="4">4</div>
+            <div class="piano-key" data-note="5">5</div>
+            <div class="piano-key" data-note="6">6</div>
+            <div class="piano-key" data-note="7">7</div>
+        </div>
+    </div>
+
+    <style>
+        .piano-container {
+            margin: 60px auto 0;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        .piano-keyboard {
+            display: flex;
+            gap: 2px;
+            justify-content: center;
+        }
+
+        .piano-key {
+            width: 60px;
+            height: 120px;
+            border: 2px solid #333;
+            border-radius: 4px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .piano-key.active {
+            background-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+    </style>
+
+    <script>
+        const noteFrequencies = {
+            1: 261.63,  // C4
+            2: 293.66,  // D4
+            3: 329.63,  // E4
+            4: 349.23,  // F4
+            5: 392.00,  // G4
+            6: 440.00,  // A4
+            7: 493.88   // B4
+        };
+
+        function createAudioContext() {
+            window.AudioContext = window.AudioContext || window.webkitAudioContext;
+            return new AudioContext();
+        }
+
+        // 添加全局状态变量
+        let audioCtx = null;
+        let currentSequence = null;
+        let timeoutIds = [];
+        const oscillators = [];
+        
+        function stopAllPlayback() {
+            // 停止所有振荡器并关闭音频上下文
+            oscillators.forEach(osc => {
+                try {
+                    osc.stop();
+                    osc.disconnect();
+                } catch(e) { /* 处理已停止的振荡器 */ }
+            });
+            oscillators.length = 0;
+            
+            // 清除所有定时器
+            timeoutIds.forEach(id => clearTimeout(id));
+            timeoutIds = [];
+            
+            // 关闭并重置音频上下文
+            if(audioCtx && audioCtx.state !== 'closed') {
+                audioCtx.close();
+            }
+            audioCtx = null;
+            
+            // 移除所有激活状态
+            document.querySelectorAll('.piano-key.active').forEach(key => {
+                key.classList.remove('active');
+            });
+        }
+        
+        function getAudioContext() {
+            if (!audioCtx || audioCtx.state === 'closed') {
+                audioCtx = createAudioContext();
+            }
+            return audioCtx;
+        }
+
+        document.querySelectorAll('.piano-key').forEach(key => {
+            key.addEventListener('click', () => {
+                // 中断当前播放
+                stopAllPlayback();
+                
+                const startNote = parseInt(key.dataset.note);
+                currentSequence = generateSequence(startNote);
+                key.classList.add('active');
+        
+                currentSequence.forEach((note, index) => {
+                    const timeoutId = setTimeout(() => {
+                        const currentKey = document.querySelector(`[data-note="${note}"]`);
+                        currentKey.classList.add('active');
+                        playNote(noteFrequencies[note], 125);
+                        setTimeout(() => currentKey.classList.remove('active'), 125);
+                    }, index * 150);
+                    
+                    timeoutIds.push(timeoutId);
+                });
+        
+                setTimeout(() => {
+                    key.classList.remove('active');
+                    currentSequence = null;
+                }, currentSequence.length * 150);
+            });
+        });
+        
+        // 修改playNote函数跟踪振荡器
+        function playNote(frequency, duration = 500) {
+            const audioCtx = getAudioContext();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration/1000);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillators.push(oscillator);
+            oscillator.addEventListener('ended', () => {
+                const index = oscillators.indexOf(oscillator);
+                if(index > -1) oscillators.splice(index, 1);
+            });
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration/1000);
+        }
+
+        function generateSequence(startNote) {
+            const sequence = [];
+            // 正向序列
+            for (let i = 1; i <= 6; i++) {
+                sequence.push((startNote + i) % 7 || 7);
+            }
+            // 逆向序列
+            return sequence.concat([...sequence].reverse().slice(1));
+        }
+    </script>
+</body>
+</html>

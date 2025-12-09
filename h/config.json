@@ -1,0 +1,27 @@
+{
+  "animationSteps": [
+    {
+      "action": "hide",
+      "element": "a-01"
+    },
+    {
+      "action": "show",
+      "element": "a-02"
+    },
+    {
+      "action": "move",
+      "element": "a-04"
+    },
+    {
+      "action": "hide",
+      "element": "a-02"
+    },
+    {
+      "action": "show",
+      "element": "a-03"
+    }
+  ],
+  "promptText": {
+    "display": "none"
+  }
+}

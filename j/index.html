@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="../index.html" class="back-button">←</a>
+    <div class="game-header">
+        <div id="score">分数: 0</div>
+    </div>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div id="gameOver">
+            <h2>游戏结束! / Game Over!</h2>
+            <p id="finalScore">最终分数 / Final Score: 0</p>
+            <button id="restartButton">重新开始 / Restart</button>
+        </div>
+    </div>
+    <div class="instructions">
+        <div class="instruction-grid">
+            <div class="instruction-item">
+                <p>方向键或WASD控制移动 / Arrow keys or WASD to move</p>
+            </div>
+            <div class="instruction-item">
+                <p>空格键或P键暂停游戏 / Space or P to pause</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="particle.js"></script>
+    <script src="game.js"></script>
+    <script>
+        // 初始化游戏
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const restartButton = document.getElementById('restartButton');
+
+        // 创建游戏实例
+        const game = new Game(canvas, ctx, scoreElement, gameOverElement, finalScoreElement, restartButton);
+
+        // 开始游戏
+        game.startGame();
+    </script>
+</body>
+</html>

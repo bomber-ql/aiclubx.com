@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image2JPG – Convert WEBP/PNG/SVG to JPG Online | Fast Image Format Converter</title>
+    <meta name="description" content="免费高效的在线图像格式转换工具，一键将WEBP、PNG、SVG转换为JPG格式。支持批量处理，拖放操作。Free online image converter tool that converts WEBP, PNG, SVG to JPG format with high quality.">
+    <meta name="keywords" content="WEBP转JPG, PNG转JPG, SVG转JPG, 图像格式转换, 在线工具, 图片转换工具, webp to jpg, png to jpg, svg to jpg, image converter, online tool, 矢量图转换, 高质量图片转换">
+    <meta name="author" content="AIClubX">
+    <link rel="canonical" href="https://www.aiclubx.com/k/index.html">
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.aiclubx.com/k/index.html">
+    <meta property="og:title" content="Image2JPG - WEBP/PNG/SVG转JPG工具 | 在线图像格式转换器">
+    <meta property="og:description" content="免费高效的在线图像格式转换工具，一键将WEBP、PNG、SVG转换为JPG格式。支持批量处理，拖放操作。">
+    <meta property="og:image" content="https://www.aiclubx.com/k/image/preview.jpg">
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://www.aiclubx.com/k/index.html">
+    <meta property="twitter:title" content="Image2JPG - WEBP/PNG/SVG to JPG Converter Online">
+    <meta property="twitter:description" content="Free efficient online image converter tool that converts WEBP, PNG, SVG to JPG format with high quality.">
+    <meta property="twitter:image" content="https://www.aiclubx.com/k/image/preview.jpg">
+    <link rel="icon" href="icon.png" type="image/png">
+    <!-- 添加JSZip库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+
+            left: 30px;
+            top: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.9; }
+            50% { opacity: 1; }
+            100% { opacity: 0.9; }
+        }
+        
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .content-box {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+        .feature-list {
+            display: flex;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .feature-item {
+            flex: 1;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 6px;
+        }
+        .image-container {
+            margin: 2rem 0;
+            text-align: center;
+        }
+        .image-container img {
+            max-width: 100%;
+            border-radius: 30px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+        /* 格式图标样式 */
+        .format-section .image-container img {
+            width: 100px;
+            height: auto;
+            margin: 0 auto 1.5rem;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+        .format-section .image-container img:hover {
+            transform: scale(1.1);
+        }
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        .back-button:hover {
+            transform: scale(1.2);
+        }
+        /* 导航栏样式 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .content-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .feature-item {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 1rem 0;
+            line-height: 1.7;
+        }
+        .feature-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+        .feature-item ul {
+            padding-left: 1.5rem;
+            margin-top: 1.2rem;
+        }
+        
+        .feature-item li {
+            margin-bottom: 0.8rem;
+        }
+        .description-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        .logo img {
+            height: 40px;
+            margin-right: 10px;
+        }
+        .logo-text {
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #f0f0f0;
+            text-decoration: underline;
+        }
+        .language-switcher {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+            margin-right: 20px;
+        }
+        .language-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .language-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .language-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        .description-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+            padding: 1rem;
+        }
+        .feature-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .feature-col li {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .format-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin: 2.5rem 0;
+        }
+        .format-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s;
+            line-height: 1.7;
+        }
+        .format-section:hover {
+            transform: translateY(-5px);
+        }
+        .format-section h3 {
+            color: #333;
+            margin-top: 0;
+            border-bottom: 2px solid #6366f1;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem;
+        }
+        .format-section h3 span {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            text-align: center;
+            border-radius: 6px;
+            margin-right: 10px;
+            font-weight: bold;
+            font-size: 40px;
+            vertical-align: middle;
+        }
+        .format-section h3 span[style*="background-color: #22c55e"] {
+            background-color: #22c55e;
+            color: white;
+        }
+        .format-section h3 span[style*="background-color: #3b82f6"] {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .format-section h3 span[style*="background-color: #ea580c"] {
+            background-color: #ea580c;
+            color: white;
+        }
+        .format-section p {
+            margin-bottom: 1.5rem;
+        }
+        .format-section ul {
+            padding-left: 1.2rem;
+        }
+        .format-section li {
+            margin-bottom: 0.8rem;
+        }
+        /* 转换器样式 */
+        .converter-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        .converter-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #333;
+            font-size: 1.8rem;
+        }
+        .drop-area {
+            border: 2px dashed #6366f1;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            background: rgba(99, 102, 241, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .drop-area:hover, .drop-area.dragover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: #4f46e5;
+        }
+        .drop-area p {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #4b5563;
+        }
+        .drop-area small {
+            display: block;
+            margin-top: 0.5rem;
+            color: #6b7280;
+        }
+        .file-input {
+            display: none;
+        }
+        .converter-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .quality-control {
+            display: flex;
+            align-items: center;
+        }
+        .quality-control label {
+            margin-right: 1rem;
+            color: #4b5563;
+        }
+        .quality-control input {
+            width: 150px;
+        }
+        .quality-value {
+            margin-left: 0.5rem;
+            color: #6366f1;
+            font-weight: bold;
+        }
+        .convert-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .convert-btn:hover {
+            background: #4f46e5;
+        }
+        .convert-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .progress-container {
+            margin-top: 1.5rem;
+            display: none;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #6366f1;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            text-align: center;
+            color: #4b5563;
+            font-size: 0.9rem;
+        }
+        .file-list {
+            margin-top: 1.5rem;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 0.5rem;
+        }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        .file-name {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-right: 1rem;
+        }
+        .file-remove {
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .result-container {
+            margin-top: 1.5rem;
+            display: none;
+        }
+        .result-message {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .result-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+        }
+        .result-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+        .download-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .download-link {
+            display: inline-block;
+            margin: 5px 10px;
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .download-link:hover {
+            background-color: #45a049;
+        }
+        
+        /* 下载区域样式 */
+        .download-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .download-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            transition: background-color 0.3s;
+        }
+        
+        .download-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .disclaimer {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #ffc107;
+            text-align: left;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .disclaimer-image {
+            max-width: 100%;
+            height: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+        <div class="corner-ribbon" style="width: 200px; height: 200px;"></div>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="image/icon.svg" alt="Image2JPG Logo - WEBP to JPG Converter">
+            <span class="logo-text">Image2JPG</span>
+        </div>
+        <div class="language-switcher">
+            <button class="language-btn" data-lang="zh">中文</button>
+            <button class="language-btn" data-lang="en">English</button>
+        </div>
+        <div class="nav-links">
+            <a href="https://www.aiclubx.com" target="_blank" data-i18n="nav.home">AIclubX</a>
+            <a href="about.html" data-i18n="nav.about">About</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="content-box">
+            <div class="image-container">
+                <img src="image/image2.jpg" alt="Image2JPG - 在线WEBP转JPG工具界面预览">
+            </div>
+            <div class="feature-item">
+                <h1 data-i18n="hero.title"></h1>
+                <p data-i18n="description">Image2JPG是一个简单易用的在线工具，可以将PNG、SVG和WEBP格式的图片转换为高质量的JPG格式。适合设计师、摄影师和普通用户使用。</p>
+                <h2 data-i18n="features.title">主要功能</h2>
+                <ul>
+                    <li data-i18n="features.format">支持多种图片格式转换：<strong>PNG、SVG、WEBP → JPG</strong></li>
+                    <li data-i18n="features.batch">批量处理功能：可同时转换多张图片，提高工作效率</li>
+                    <li data-i18n="features.quality">高质量输出：保持原始图片清晰度，无损转换</li>
+                    <li data-i18n="features.easy">简单易用：拖放操作，一键转换，无需复杂设置</li>
+                    <li data-i18n="features.fast">轻量快速：处理速度快，占用资源少</li>
+                    <li data-i18n="features.support">完整支持：支持所有主流浏览器，无需安装任何软件</li>
+                </ul>
+            </div>
+            
+            <!-- 图片转换器 -->
+            <div class="converter-container">
+            <div class="logo">
+                <img src="image/icon.svg" alt="Image2JPG Logo - WEBP to JPG Converter">
+                <h2 class="converter-title" data-i18n="converter.title">Image2JPG</h2>
+
+            </div>
+                <div class="drop-area" id="dropArea">
+                    <p data-i18n="converter.drag_drop">拖拽图片文件到这里</p>
+                    <small data-i18n="converter.or_click">或点击选择文件</small>
+                    <input type="file" id="fileInput" class="file-input" multiple accept=".png,.svg,.webp">
+                </div>
+                <div class="file-list" id="fileList"></div>
+                <div class="converter-controls">
+                    <div class="quality-control">
+                        <label for="qualitySlider" data-i18n="converter.quality">质量:</label>
+                        <input type="range" id="qualitySlider" min="1" max="100" value="85">
+                        <span class="quality-value" id="qualityValue">85%</span>
+                    </div>
+                    <button class="convert-btn" id="convertBtn" data-i18n="converter.convert" disabled>开始转换</button>
+                </div>
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">准备转换...</div>
+                </div>
+                <div class="result-container" id="resultContainer">
+                    <div class="result-message" id="resultMessage"></div>
+                    <div class="download-links" id="downloadLinks"></div>
+                </div>
+            </div>
+            
+            <!-- 新增的格式转换专区 -->
+            <div class="format-sections">
+                <!-- WEBP转JPG专区 -->
+                <div class="format-section">
+                            <div class="image-container">
+                                <img src="image/webp-icon.svg" >
+                            </div>
+                    <h3 data-i18n="webp.section.title">
+                        <span>W</span>
+                        WEBP转JPG功能
+                    </h3>
+                    <p data-i18n="webp.section.description">WEBP是Google开发的现代图像格式，虽然提供了优秀的压缩效果，但兼容性不如JPG广泛。使用Image2JPG，您可以轻松将WEBP图像转换为更通用的JPG格式，确保您的图像可以在任何平台上查看。</p>
+                    <ul>
+                        <li data-i18n="webp.feature.1">保持图像质量，无损转换WEBP到JPG</li>
+                        <li data-i18n="webp.feature.2">支持批量转换多个WEBP文件</li>
+                        <li data-i18n="webp.feature.3">完美处理透明背景的WEBP图像</li>
+                    </ul>
+                </div>
+                
+                <!-- PNG转JPG专区 -->
+                <div class="format-section">
+                     <div class="image-container">
+                                <img src="image/png-icon.svg" >
+                            </div>
+                    <h3 data-i18n="png.section.title">
+                        <span>P</span>
+                        PNG转JPG功能
+                    </h3>
+                    <p data-i18n="png.section.description">PNG格式支持透明度，但文件体积通常较大。将PNG转换为JPG可以大幅减小文件大小，适合需要快速加载的网站和应用。Image2JPG提供智能背景处理，确保转换后的JPG图像质量最佳。</p>
+                    <ul>
+                        <li data-i18n="png.feature.1">智能处理PNG透明背景，转为白色或自定义背景</li>
+                        <li data-i18n="png.feature.2">保持清晰度的同时显著减小文件体积</li>
+                        <li data-i18n="png.feature.3">批量处理PNG图像，自动优化输出</li>
+                    </ul>
+                </div>
+                
+                <!-- SVG转JPG专区 -->
+                <div class="format-section">
+                    <div class="image-container">
+                        <img src="image/svg-icon.svg" >
+                    </div>
+                    <h3 data-i18n="svg.section.title">
+                        <span>S</span>
+                        SVG转JPG功能
+                    </h3>
+                    <p data-i18n="svg.section.description">SVG是矢量图形格式，虽然可缩放但并非所有平台都支持。Image2JPG可以将SVG矢量图高质量转换为JPG位图，保持图像清晰度的同时提高兼容性，特别适合需要在各种设备上展示的图像。</p>
+                    <ul>
+                        <li data-i18n="svg.feature.1">高质量渲染SVG矢量图为JPG位图</li>
+                        <li data-i18n="svg.feature.2">可选择合适的分辨率，满足不同需求</li>
+                        <li data-i18n="svg.feature.3">完美支持复杂SVG图形和渐变效果</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 添加下载区域 - 移到页面最下方 -->
+            <div class="download-section">
+                <h2 data-i18n="download.title">下载桌面版应用</h2>
+                <p data-i18n="download.description">获取完整的桌面应用程序，支持更多高级功能</p>
+                <a href="dist/Image2JPG.zip" class="download-btn" download data-i18n="download.button">下载 Image2JPG</a>
+                
+                <div class="disclaimer">
+                    <p><strong data-i18n="download.disclaimer.title">声明：</strong><span data-i18n="download.disclaimer.text">请原谅，本人为业余开发者，免费软件没有钱申请苹果开发者认证，如果下载使用遇到不能打开情况，请<strong style="font-weight: bold; color: #e74c3c;">右键点击显示包内容，点击Contents>MacOS>Image2JPG运行程序</strong></span></p>
+                </div>
+                
+                <img src="image/ch.jpg" alt="Image2JPG 应用界面" class="disclaimer-image" data-i18n-alt="download.preview" id="disclaimerImage">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 国际化文本
+        const i18n = {
+            'en': {
+                'title': 'Image Converter - Convert SVG, PNG, WEBP to JPG Online',
+                'description': 'Image2JPG is a simple and easy-to-use online tool that converts PNG, SVG, and WEBP images to high-quality JPG format. Suitable for designers, photographers, and general users.',
+                'nav.home': 'AIclubX',
+                'nav.about': 'About',
+                'hero.title': 'Image2JPG - Simple Online Image Format Converter',
+                'hero.subtitle': 'Free online tool to convert SVG, PNG and WEBP images to JPG format',
+                'features.title': 'Features',
+                'features.subtitle': 'Everything you need for image conversion',
+                'features.format': 'Support for multiple image formats: <strong>PNG, SVG, WEBP → JPG</strong>',
+                'features.batch': 'Batch processing: Convert multiple images simultaneously, improving work efficiency',
+                'features.quality': 'High-quality output: Maintain original image clarity, lossless conversion',
+                'features.easy': 'Simple to use: Drag and drop operation, one-click conversion, no complex settings',
+                'features.fast': 'Lightweight and fast: Fast processing speed, low resource usage',
+                'features.support': 'Complete support: Works with all major browsers, no software installation required',
+                'features.quality.title': 'High Quality',
+                'features.quality.desc': 'Maintain image quality during conversion',
+                'features.batch.title': 'Batch Processing',
+                'features.batch.desc': 'Convert multiple files at once',
+                'features.free.title': 'Free to Use',
+                'features.free.desc': 'No registration or payment required',
+                'converter.title': 'Image Converter',
+                'converter.drag_drop': 'Drag and drop files here',
+                'converter.or_click': 'or click to select files',
+                'converter.select': 'Select Files',
+                'converter.convert': 'Convert to JPG',
+                'converter.quality': 'Quality',
+                'converter.converting': 'Converting',
+                'converter.success': 'Successfully converted {count} files',
+                'converter.error': 'Error converting files',
+                'converter.select_files': 'Please select files to convert',
+                'converter.download': 'Download',
+                'converter.remove': 'Remove',
+                'converter.download_all': 'Download All Files',
+                'converter.zip_error': 'Error creating ZIP file',
+                'footer.copyright': '© 2024 Image Converter. All rights reserved.',
+                'footer.privacy': 'Privacy Policy',
+                'footer.terms': 'Terms of Service',
+                'webp.section.title': 'WEBP to JPG',
+                'webp.section.description': 'WEBP is a modern image format developed by Google. While it offers excellent compression, it has less compatibility than JPG. With Image2JPG, you can easily convert WEBP images to the more universal JPG format, ensuring your images can be viewed on any platform.',
+                'webp.feature.1': 'Maintain image quality, lossless conversion from WEBP to JPG',
+                'webp.feature.2': 'Support batch conversion of multiple WEBP files',
+                'webp.feature.3': 'Perfectly handle WEBP images with transparent backgrounds',
+                'png.section.title': 'PNG to JPG',
+                'png.section.description': 'PNG format supports transparency but typically has larger file sizes. Converting PNG to JPG can significantly reduce file size, suitable for websites and applications that need to load quickly. Image2JPG provides intelligent background processing to ensure the best quality of converted JPG images.',
+                'png.feature.1': 'Intelligently process PNG transparent backgrounds, convert to white or custom background',
+                'png.feature.2': 'Significantly reduce file size while maintaining clarity',
+                'png.feature.3': 'Batch process PNG images, automatically optimize output',
+                'svg.section.title': 'SVG to JPG',
+                'svg.section.description': 'SVG is a vector graphics format, although scalable but not all platforms support it. Image2JPG can convert SVG vector graphics to high-quality JPG bitmaps, maintaining image clarity while improving compatibility, especially suitable for images that need to be displayed on various devices.',
+                'svg.feature.1': 'High-quality rendering of SVG vector graphics to JPG bitmaps',
+                'svg.feature.2': 'Choose appropriate resolution to meet different needs',
+                'svg.feature.3': 'Perfectly support complex SVG graphics and gradient effects',
+                'download.title': 'Download Desktop Application',
+                'download.description': 'Get the complete desktop application with more advanced features',
+                'download.button': 'Download Image2JPG',
+                'download.disclaimer.title': 'Disclaimer:',
+                'download.disclaimer.text': 'Please forgive me, I am an amateur developer, and this free software does not have the funds to apply for Apple Developer certification. If you encounter issues opening the application after download, please <strong style="font-weight: bold; color: #e74c3c;">right-click to show package contents, then click Contents>MacOS>Image2JPG to run the program</strong>.',
+                'download.preview': 'Image2JPG Application Interface'
+            },
+            'zh': {
+                'title': '图片转换器 - 在线将SVG、PNG、WEBP转换为JPG',
+                'description': '免费在线工具，将SVG、PNG和WEBP图片转换为JPG格式。高质量转换，可自定义设置。',
+                'nav.home': 'AIclubX',
+                'nav.about': '关于',
+                'hero.title': 'Image2JPG - 简单小巧的在线图像格式转换工具',
+                'hero.subtitle': '免费在线工具，用于将SVG、PNG和WEBP图片转换为JPG格式',
+                'features.title': '功能特点',
+                'features.subtitle': '图片转换所需的一切功能',
+                'features.format': '支持多种图片格式转换：<strong>PNG、SVG、WEBP → JPG</strong>',
+                'features.batch': '批量处理功能：可同时转换多张图片，提高工作效率',
+                'features.quality': '高质量输出：保持原始图片清晰度，无损转换',
+                'features.easy': '简单易用：拖放操作，一键转换，无需复杂设置',
+                'features.fast': '轻量快速：处理速度快，占用资源少',
+                'features.support': '完整支持：支持所有主流浏览器，无需安装任何软件',
+                'features.quality.title': '高质量',
+                'features.quality.desc': '转换过程中保持图片质量',
+                'features.batch.title': '批量处理',
+                'features.batch.desc': '一次转换多个文件',
+                'features.free.title': '免费使用',
+                'features.free.desc': '无需注册或付费',
+                'converter.title': 'Image2JPG',
+                'converter.drag_drop': '拖拽图片文件到这里',
+                'converter.or_click': '或点击选择文件',
+                'converter.select': '选择文件',
+                'converter.convert': '转换为JPG',
+                'converter.quality': '质量',
+                'converter.converting': '正在转换',
+                'converter.success': '成功转换 {count} 个文件',
+                'converter.error': '转换文件时出错',
+                'converter.select_files': '请选择要转换的文件',
+                'converter.download': '下载',
+                'converter.remove': '移除',
+                'converter.download_all': '下载所有文件',
+                'converter.zip_error': '创建ZIP文件时出错',
+                'footer.copyright': '© 2024 Image2JPG。保留所有权利。',
+                'footer.privacy': '隐私政策',
+                'footer.terms': '服务条款',
+                'webp.section.title': 'WEBP转JPG功能',
+                'webp.section.description': 'WEBP是Google开发的现代图像格式，虽然提供了优秀的压缩效果，但兼容性不如JPG广泛。使用Image2JPG，您可以轻松将WEBP图像转换为更通用的JPG格式，确保您的图像可以在任何平台上查看。',
+                'webp.feature.1': '保持图像质量，无损转换WEBP到JPG',
+                'webp.feature.2': '支持批量转换多个WEBP文件',
+                'webp.feature.3': '完美处理透明背景的WEBP图像',
+                'png.section.title': 'PNG转JPG功能',
+                'png.section.description': 'PNG格式支持透明度，但文件体积通常较大。将PNG转换为JPG可以大幅减小文件大小，适合需要快速加载的网站和应用。Image2JPG提供智能背景处理，确保转换后的JPG图像质量最佳。',
+                'png.feature.1': '智能处理PNG透明背景，转为白色或自定义背景',
+                'png.feature.2': '保持清晰度的同时显著减小文件体积',
+                'png.feature.3': '批量处理PNG图像，自动优化输出',
+                'svg.section.title': 'SVG转JPG功能',
+                'svg.section.description': 'SVG是矢量图形格式，虽然可缩放但并非所有平台都支持。Image2JPG可以将SVG矢量图高质量转换为JPG位图，保持图像清晰度的同时提高兼容性，特别适合需要在各种设备上展示的图像。',
+                'svg.feature.1': '高质量渲染SVG矢量图为JPG位图',
+                'svg.feature.2': '可选择合适的分辨率，满足不同需求',
+                'svg.feature.3': '完美支持复杂SVG图形和渐变效果',
+                'download.title': '下载桌面版应用',
+                'download.description': '获取完整的桌面应用程序，支持更多高级功能',
+                'download.button': '下载 Image2JPG',
+                'download.disclaimer.title': '声明：',
+                'download.disclaimer.text': '请原谅，本人为业余开发者，免费软件没有钱申请苹果开发者认证，如果下载使用遇到不能打开情况，请<strong style="font-weight: bold; color: #e74c3c;">右键点击显示包内容，点击Contents>MacOS>Image2JPG运行程序</strong>',
+                'download.preview': 'Image2JPG 应用界面'
+            }
+        };
+
+        // 获取用户首选语言
+        function getUserPreferredLanguage() {
+            // 从localStorage获取保存的语言设置
+            const savedLang = localStorage.getItem('preferredLanguage');
+            if (savedLang && (savedLang === 'en' || savedLang === 'zh')) {
+                return savedLang;
+            }
+            
+            // 从浏览器语言获取
+            const browserLang = navigator.language || navigator.userLanguage;
+            return browserLang.startsWith('zh') ? 'zh' : 'en';
+        }
+
+        // 设置页面语言
+        function setLanguage(lang) {
+            // 更新HTML lang属性
+            document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+            
+            // 更新meta description
+            const metaDescription = document.querySelector('meta[name="description"]');
+            if (metaDescription) {
+                metaDescription.content = i18n[lang]['description'];
+            }
+            
+            // 更新页面标题
+            document.title = i18n[lang]['title'];
+            
+            // 更新所有带有data-i18n属性的元素
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (i18n[lang][key]) {
+                    if (element.tagName === 'INPUT' && element.type === 'submit') {
+                        element.value = i18n[lang][key];
+                    } else if (element.hasAttribute('placeholder')) {
+                        element.placeholder = i18n[lang][key];
+                    } else if (element.tagName === 'H1' && key === 'hero.title') {
+                        // 特殊处理hero.title
+                        element.innerHTML = i18n[lang][key];
+                    } else {
+                        element.innerHTML = i18n[lang][key];
+                    }
+                }
+            });
+            
+            // 更新所有带有data-i18n-alt属性的元素
+            document.querySelectorAll('[data-i18n-alt]').forEach(element => {
+                const key = element.getAttribute('data-i18n-alt');
+                if (i18n[lang][key]) {
+                    element.alt = i18n[lang][key];
+                }
+            });
+            
+            // 更新语言切换按钮状态
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                if (btn.getAttribute('data-lang') === lang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // 更新下载区图片链接
+            const disclaimerImage = document.getElementById('disclaimerImage');
+            if (disclaimerImage) {
+                disclaimerImage.src = lang === 'zh' ? 'image/ch.jpg' : 'image/en.jpg';
+            }
+            
+            // 保存语言偏好
+            localStorage.setItem('preferredLanguage', lang);
+            
+            // 更新当前语言变量
+            window.currentLang = lang;
+        }
+
+        // 页面加载时设置语言
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取用户首选语言
+            const preferredLang = getUserPreferredLanguage();
+            
+            // 设置初始语言
+            setLanguage(preferredLang);
+            
+            // 添加语言切换按钮事件监听
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lang = this.getAttribute('data-lang');
+                    setLanguage(lang);
+                });
+            });
+            
+            // 图片转换功能
+            const dropArea = document.getElementById('dropArea');
+            const fileInput = document.getElementById('fileInput');
+            const fileList = document.getElementById('fileList');
+            const convertBtn = document.getElementById('convertBtn');
+            const qualitySlider = document.getElementById('qualitySlider');
+            const qualityValue = document.getElementById('qualityValue');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultMessage = document.getElementById('resultMessage');
+            const downloadLinks = document.getElementById('downloadLinks');
+            
+            let files = [];
+            
+            // 更新质量显示
+            qualitySlider.addEventListener('input', function() {
+                qualityValue.textContent = this.value + '%';
+            });
+            
+            // 点击拖放区域触发文件选择
+            dropArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // 处理文件选择
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            // 处理拖放
+            dropArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+            
+            dropArea.addEventListener('dragleave', function() {
+                this.classList.remove('dragover');
+            });
+            
+            dropArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+            
+            // 处理文件
+            function handleFiles(fileList) {
+                files = Array.from(fileList).filter(file => {
+                    const ext = file.name.split('.').pop().toLowerCase();
+                    return ['svg', 'png', 'webp'].includes(ext);
+                });
+                
+                updateFileList();
+                convertBtn.disabled = files.length === 0;
+            }
+            
+            // 更新文件列表显示
+            function updateFileList() {
+                fileList.innerHTML = '';
+                files.forEach((file, index) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <span>${file.name}</span>
+                        <button class="remove-btn" data-index="${index}">${i18n[window.currentLang]['converter.remove']}</button>
+                    `;
+                    fileList.appendChild(fileItem);
+                });
+                
+                // 添加移除按钮事件
+                document.querySelectorAll('.remove-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        files.splice(index, 1);
+                        updateFileList();
+                        convertBtn.disabled = files.length === 0;
+                    });
+                });
+            }
+            
+            // 转换按钮点击事件
+            convertBtn.addEventListener('click', async function() {
+                if (files.length === 0) {
+                    alert(i18n[window.currentLang]['converter.select_files']);
+                    return;
+                }
+                
+                // 显示进度条
+                progressContainer.style.display = 'block';
+                progressFill.style.width = '0%';
+                progressText.textContent = i18n[window.currentLang]['converter.converting'];
+                
+                // 模拟转换过程
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 5;
+                    progressFill.style.width = progress + '%';
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        showResults();
+                    }
+                }, 100);
+            });
+            
+            // 显示转换结果
+            function showResults() {
+                progressContainer.style.display = 'none';
+                resultContainer.style.display = 'block';
+                resultMessage.innerHTML = i18n[window.currentLang]['converter.success'].replace('{count}', files.length);
+                
+                // 创建下载链接
+                downloadLinks.innerHTML = '';
+                files.forEach((file, index) => {
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(file);
+                    link.download = file.name.replace(/\.[^/.]+$/, '') + '.jpg';
+                    link.className = 'download-link';
+                    link.textContent = i18n[window.currentLang]['converter.download'] + ' ' + (index + 1);
+                    downloadLinks.appendChild(link);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

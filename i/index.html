@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ping Pong Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: black;
+            text-decoration: none;
+            font-size: 24px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        .back-button:hover {
+            transform: scale(1.2);
+        }
+        #gameCanvas {
+            border: 2px solid #333;
+            background-color: #000;
+        }
+        .game-controls {
+            margin-top: 20px;
+        }
+        button {
+            padding: 8px 16px;
+            margin: 0 8px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #808080;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #666666;
+        }
+        .score {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        <style>
+        .game-instructions {
+            margin-top: 60px;
+            color: #666;
+            text-align: center;
+            font-size: 10px;
+        }
+        </style>
+    </style>
+</head>
+<body>
+    <a href="../index.html" class="back-button">←</a>
+    <div class="score">玩家: <span id="playerScore">0</span> | 电脑: <span id="computerScore">0</span></div>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <div class="game-controls">
+        <button id="startButton">开始游戏 Start</button>
+        <button id="pauseButton">暂停 Pause</button>
+    </div>
+    <div class="game-instructions">
+        使用键盘上下方向键控制左侧挡板移动 ↑↓
+        <br>
+        Use Up/Down arrow keys to control the left paddle
+    </div>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startButton = document.getElementById('startButton');
+        const pauseButton = document.getElementById('pauseButton');
+        const playerScoreElement = document.getElementById('playerScore');
+        const computerScoreElement = document.getElementById('computerScore');
+
+        // 游戏对象
+        const paddleHeight = 80;
+        const paddleWidth = 10;
+        const ballSize = 8;
+
+        // 粒子系统
+        let particles = [];
+        const particleLifespan = 180; // 增加粒子生命周期
+        
+        class Particle {
+            constructor(x, y, dx, dy) {
+                this.x = x;
+                this.y = y;
+                this.dx = dx * 3; // 增加粒子速度
+                this.dy = dy * 3;
+                this.life = 300; // 增加粒子生命周期
+                this.size = 3;
+                this.hue = Math.random() * 360; // 随机HSL色相
+            }
+        
+            update() {
+                this.x += this.dx;
+                this.y += this.dy;
+                this.life--;
+                this.size = Math.max(1, (this.life / 300) * 3);
+            }
+        
+            draw(ctx) {
+                const alpha = (this.life / 300) * 0.8;
+                ctx.fillStyle = `hsla(${this.hue}, 100%, 70%, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 添加emoji表情数组
+        const emojis = ['✈️','🚀','🚗','🚲','🚂','🚁','🛵','🚤','🚅','🛸','🚓','🚑','🚒','🚕','🚙','🚌','🚎','🚐','🚛','🚜','🏎️','🛺','🚠','🚟','🚃','🚋','🚝','🚈','🛩️','⛵️'];
+        let currentEmojiIndex = 0;
+
+        let playerPaddle = {
+            x: 50,
+            y: canvas.height/2 - paddleHeight/2,
+            dy: 4
+        };
+
+        let computerPaddle = {
+            x: canvas.width - 50 - paddleWidth,
+            y: canvas.height/2 - paddleHeight/2,
+            dy: 4
+        };
+
+        let ball = {
+            x: canvas.width/2,
+            y: canvas.height/2,
+            dx: 4,
+            dy: 0,
+            speed: 4,
+            maxSpeed: 4
+        };
+
+        let playerScore = 0;
+        let computerScore = 0;
+        let gameRunning = false;
+        let gamePaused = false;
+
+        // 键盘控制
+        let upPressed = false;
+        let downPressed = false;
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') upPressed = true;
+            if (e.key === 'ArrowDown') downPressed = true;
+            if (e.key === ' ') e.preventDefault(); // 阻止空格键的默认行为
+        });
+    
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowUp') upPressed = false;
+            if (e.key === 'ArrowDown') downPressed = false;
+            if (e.key === ' ') e.preventDefault(); // 阻止空格键的默认行为
+        });
+
+        // 开始游戏
+        startButton.addEventListener('click', () => {
+            gameRunning = true;
+            gamePaused = false;
+            playerScore = 0;
+            computerScore = 0;
+            playerScoreElement.textContent = playerScore;
+            computerScoreElement.textContent = computerScore;
+            resetBall();
+            gameLoop();
+        });
+
+        // 暂停游戏
+        pauseButton.addEventListener('click', () => {
+            gamePaused = !gamePaused;
+            if (!gamePaused) gameLoop();
+        });
+
+        function resetBall() {
+            ball.x = canvas.width/2;
+            ball.y = canvas.height/2;
+            ball.dx = ball.speed * (Math.random() > 0.5 ? 1 : -1);
+            ball.dy = (Math.random() - 0.5) * ball.speed;
+        }
+
+        function updateParticles() {
+            // 更新现有粒子
+            particles = particles.filter(particle => {
+                particle.update();
+                return particle.life > 0;
+            });
+        
+            // 在球的位置生成新粒子
+            if (gameRunning && !gamePaused) {
+                for (let i = 0; i < 8; i++) {
+                    const baseAngle = Math.atan2(ball.dy, ball.dx) + Math.PI; // 添加Math.PI使方向相反
+                    const angleSpread = Math.PI / 8; // 缩小扩散角度到22.5度
+                    const angle = baseAngle + (Math.random() - 0.5) * angleSpread;
+                    const speed = Math.random() * 1.5 + 1;
+                    particles.push(new Particle(
+                        ball.x,
+                        ball.y,
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed
+                    ));
+                }
+            }
+        }
+
+        function update() {
+            // 更新粒子
+            updateParticles();
+            
+            // 玩家paddle移动
+            if (upPressed && playerPaddle.y > 0) {
+                playerPaddle.y -= playerPaddle.dy;
+            }
+            if (downPressed && playerPaddle.y < canvas.height - paddleHeight) {
+                playerPaddle.y += playerPaddle.dy;
+            }
+
+            // 电脑AI
+            const paddleCenter = computerPaddle.y + paddleHeight/2;
+            const prediction = ball.y + (ball.dy * (computerPaddle.x - ball.x) / ball.dx);
+            const targetY = Math.max(paddleHeight/2, Math.min(canvas.height - paddleHeight/2, prediction));
+            
+            if (paddleCenter < targetY - 10) {
+                computerPaddle.y += computerPaddle.dy * 0.8;
+            } else if (paddleCenter > targetY + 10) {
+                computerPaddle.y -= computerPaddle.dy * 0.8;
+            }
+
+            // 球的移动
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            // 球的碰撞检测
+            // 上下墙壁
+            if (ball.y <= 0 || ball.y >= canvas.height) {
+                ball.dy *= -1;
+                ball.y = ball.y <= 0 ? 0 : canvas.height;
+            }
+
+            // 玩家paddle
+            if (ball.x <= playerPaddle.x + paddleWidth && 
+                ball.y >= playerPaddle.y && 
+                ball.y <= playerPaddle.y + paddleHeight) {
+                // 计算碰撞点相对于挡板中心的位置
+                const hitPos = (ball.y - (playerPaddle.y + paddleHeight/2)) / (paddleHeight/2);
+                const angle = hitPos * Math.PI/4; // 最大反弹角度为45度
+                
+                ball.dx = Math.cos(angle) * ball.speed;
+                ball.dy = Math.sin(angle) * ball.speed;
+                
+                ball.x = playerPaddle.x + paddleWidth;
+                currentEmojiIndex = Math.floor(Math.random() * emojis.length);
+            }
+
+            // 电脑paddle
+            if (ball.x >= computerPaddle.x - ballSize && 
+                ball.y >= computerPaddle.y && 
+                ball.y <= computerPaddle.y + paddleHeight) {
+                const hitPos = (ball.y - (computerPaddle.y + paddleHeight/2)) / (paddleHeight/2);
+                const angle = hitPos * Math.PI/4;
+                
+                ball.dx = -Math.cos(angle) * ball.speed;
+                ball.dy = Math.sin(angle) * ball.speed;
+                
+                ball.x = computerPaddle.x - ballSize;
+                currentEmojiIndex = Math.floor(Math.random() * emojis.length);
+            }
+
+            // 得分
+            if (ball.x < 0) {
+                computerScore++;
+                computerScoreElement.textContent = computerScore;
+                resetBall();
+            } else if (ball.x > canvas.width) {
+                playerScore++;
+                playerScoreElement.textContent = playerScore;
+                resetBall();
+            }
+        }
+
+        function draw() {
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 绘制粒子
+            particles.forEach(particle => particle.draw(ctx));
+
+            // 绘制paddle和球
+            drawRect(playerPaddle.x, playerPaddle.y, paddleWidth, paddleHeight, '#fff');
+            drawRect(computerPaddle.x, computerPaddle.y, paddleWidth, paddleHeight, '#fff');
+            drawBall(ball.x, ball.y, ballSize, '#fff');
+
+            // 绘制中线
+            ctx.setLineDash([5, 15]);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width/2, 0);
+            ctx.lineTo(canvas.width/2, canvas.height);
+            ctx.strokeStyle = '#fff';
+            ctx.stroke();
+        }
+
+        function gameLoop() {
+            if (!gameRunning || gamePaused) return;
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 初始绘制
+        draw();
+        function drawRect(x, y, width, height, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, width, height);
+        }
+
+        function drawBall(x, y, size, color) {
+            ctx.fillStyle = color;
+            ctx.font = `${size * 2}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(emojis[currentEmojiIndex], x, y);
+        }
+    </script>
+</body>
+</html>
